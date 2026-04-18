@@ -230,13 +230,13 @@ async def wiki_update_page(
 async def wiki_search_pages(query_str: str) -> dict:
     """
     Full-text search across all wiki pages.
-    Returns a list of results with id, title, path, description, tags, and total_hits.
+    Returns a list of results with id, title, path, description, and total_hits.
     """
     query = """
     query SearchPages($query: String!) {
       pages {
         search(query: $query, locale: "en") {
-          results { id title path description tags }
+          results { id title path description }
           totalHits
         }
       }
