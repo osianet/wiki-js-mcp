@@ -5,7 +5,7 @@ description = "MCP server for Wiki.js — read/write wiki pages via the GraphQL 
 requires-python = ">=3.11"
 dependencies = [
     "httpx==0.28.1",
-    "mcp[cli]==1.26.0",
+    "mcp[cli]==1.27.0",
     "python-dotenv==1.2.2",
 ]
 
