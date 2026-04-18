@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: Lint, type-check & test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version-file: ".python-version"
+
+      # --frozen ensures uv.lock is the source of truth — fails if lock is stale
+      # --extra dev installs ruff and pyright
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: Lint with ruff
+        run: uv run --extra dev ruff check wiki_mcp.py
+
+      - name: Format check with ruff
+        run: uv run --extra dev ruff format --check wiki_mcp.py
+
+      # Informational only — won't block merges
+      - name: Type check with pyright
+        run: uv run --extra dev pyright wiki_mcp.py
+        continue-on-error: true
+
+      - name: Run tests
+        run: |
+          uv run --extra dev pytest --tb=short -q || exit_code=$?
+          # Exit code 5 = no tests collected — acceptable until test suite grows
+          if [ "${exit_code:-0}" -eq 5 ]; then
+            echo "No tests collected (exit 5) — passing."
+            exit 0
+          fi
+          exit ${exit_code:-0}
+        env:
+          WIKIJS_URL: http://localhost:3000/graphql
+          WIKIJS_API_KEY: dummy
